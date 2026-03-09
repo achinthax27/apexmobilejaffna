@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Mobile Store</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f2f2f2;
+}
+
+.langPage{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.langPage button{
+width:220px;
+padding:15px;
+margin:10px;
+font-size:18px;
+border:none;
+border-radius:8px;
+background:#2f6fe4;
+color:white;
+}
+
+#store{
+display:none;
+}
+
+.header{
+background:#2f6fe4;
+color:white;
+text-align:center;
+padding:18px;
+font-size:20px;
+}
+
+.container{
+padding:10px;
+max-width:500px;
+margin:auto;
+}
+
+.phone{
+background:white;
+border-radius:10px;
+padding:12px;
+margin-bottom:12px;
+box-shadow:0 0 5px rgba(0,0,0,0.2);
+}
+
+.price{
+font-weight:bold;
+margin-bottom:6px;
+}
+
+.colors span{
+display:inline-block;
+width:22px;
+height:22px;
+border-radius:50%;
+margin:4px;
+border:2px solid #333;
+cursor:pointer;
+}
+
+.colors span.selected{
+border:3px solid red;
+}
+
+.qty{
+width:60px;
+padding:6px;
+margin-top:6px;
+}
+
+button{
+background:#2f6fe4;
+color:white;
+border:none;
+padding:10px;
+border-radius:6px;
+width:100%;
+margin-top:8px;
+font-size:15px;
+}
+
+.popup{
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.6);
+justify-content:center;
+align-items:center;
+z-index:999;
+}
+
+.popup-box{
+background:white;
+padding:20px;
+border-radius:10px;
+width:90%;
+max-width:400px;
+}
+
+.close{
+float:right;
+font-size:20px;
+cursor:pointer;
+}
+
+.popup input{
+width:100%;
+padding:10px;
+margin:6px 0;
+}
+
+.info{
+background:#d8e1ee;
+padding:10px;
+border-radius:6px;
+margin-bottom:10px;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="langPage" class="langPage">
+
+<h2>Select Language</h2>
+
+<button onclick="setLang('en')">English</button>
+<button onclick="setLang('si')">සිංහල</button>
+<button onclick="setLang('ta')">தமிழ்</button>
+
+</div>
+
+<div id="store">
+
+<div class="header">Apex Main Store</div>
+
+<div class="container" id="phoneList"></div>
+
+</div>
+
+<div id="orderPopup" class="popup">
+
+<div class="popup-box">
+
+<span class="close" onclick="closePopup()">✖</span>
+
+<h3 id="orderTitle">Complete Your Order</h3>
+
+<div class="info" id="bankText"></div>
+
+<input id="name">
+<input id="phone">
+<input id="address">
+<input id="town">
+
+<button id="sendBtn" onclick="sendOrder()">Send Order via WhatsApp</button>
+
+</div>
+
+</div>
+
+<script>
+
+let lang="en"
+
+function setLang(l){
+
+lang=l
+
+document.getElementById("langPage").style.display="none"
+document.getElementById("store").style.display="block"
+
+updateLanguage()
+
+}
+
+function updateLanguage(){
+
+if(lang=="si"){
+
+document.getElementById("orderTitle").innerText="ඔබගේ ඇණවුම සම්පූර්ණ කරන්න"
+
+document.getElementById("bankText").innerHTML="පහත ඇති බැංකු ගිණුමට හෝ eZ CASH ගිණුමට සල්ලි deposit කර ඔබගේ විස්තර සමඟ එවන්න <br><br>🏦 COMMERCIAL BANK<br>ACCOUNT NUMBER - 8012124820<br>NAME - DEVI D.I<br>BRANCH - JAFFNA<br><br>📱 eZ Cash - 0773624525"
+
+document.getElementById("name").placeholder="සම්පූර්ණ නම"
+document.getElementById("phone").placeholder="දුරකථන අංකය"
+document.getElementById("address").placeholder="ලිපිනය"
+document.getElementById("town").placeholder="නගරය"
+
+}
+
+if(lang=="ta"){
+
+document.getElementById("orderTitle").innerText="உங்கள் ஆர்டரை நிறைவு செய்யுங்கள்"
+
+document.getElementById("bankText").innerHTML="கீழே உள்ள வங்கி கணக்கிற்கு அல்லது eZ CASH கணக்கிற்கு பணம் செலுத்தி உங்கள் விவரங்களுடன் அனுப்புங்கள் <br><br>🏦 COMMERCIAL BANK<br>ACCOUNT NUMBER - 8012124820<br>NAME - DEVI D.I<br>BRANCH - JAFFNA<br><br>📱 eZ Cash - 0773624525"
+
+document.getElementById("name").placeholder="முழு பெயர்"
+document.getElementById("phone").placeholder="தொலைபேசி எண்"
+document.getElementById("address").placeholder="முகவரி"
+document.getElementById("town").placeholder="நகரம்"
+
+}
+
+if(lang=="en"){
+
+document.getElementById("orderTitle").innerText="Complete Your Order"
+
+document.getElementById("bankText").innerHTML="Deposit money to the bank account or eZ CASH account below and send your details <br><br>🏦 COMMERCIAL BANK<br>ACCOUNT NUMBER - 8012124820<br>NAME - DEVI D.I<br>BRANCH - JAFFNA<br><br>📱 eZ Cash - 0773624525"
+
+document.getElementById("name").placeholder="Full Name"
+document.getElementById("phone").placeholder="Phone Number"
+document.getElementById("address").placeholder="Address"
+document.getElementById("town").placeholder="Town"
+
+}
+
+}
+
+// All iPhones 5 to 15 Pro Max
+
+let phones=[
+
+["iPhone 5",5000,["white","black","orange"]],
+["iPhone 5C",5500,["white","black","orange"]],
+["iPhone 5S",5800,["white","black","orange"]],
+
+["iPhone 6",6000,["white","black","orange"]],
+["iPhone 6 Plus",7000,["white","black","orange"]],
+["iPhone 6S",6500,["white","black","orange"]],
+["iPhone 6S Plus",7500,["white","black","orange"]],
+
+["iPhone 7",8000,["white","black","orange","red"]],
+["iPhone 7 Plus",16000,["white","black","orange","red"]],
+
+["iPhone 8",14000,["white","black","orange","red"]],
+["iPhone 8 Plus",20000,["white","black","orange","red"]],
+
+["iPhone X",36000,["white","black","orange"]],
+["iPhone XR",39500,["white","black","orange"]],
+["iPhone XS",41800,["white","black","orange"]],
+["iPhone XS Max",48000,["white","black","orange"]],
+
+["iPhone 11",50000,["white","black","yellow","blue","red"]],
+["iPhone 11 Pro",58000,["white","black","yellow","blue","red"]],
+["iPhone 11 Pro Max",64000,["white","black","yellow","blue","red"]],
+
+["iPhone 12 Mini",60000,["white","black","yellow","blue","red"]],
+["iPhone 12",65000,["white","black","yellow","blue","red"]],
+["iPhone 12 Pro",74000,["white","black","yellow","blue","red"]],
+["iPhone 12 Pro Max",88000,["white","black","yellow","blue","red"]],
+
+["iPhone 13 Mini",84000,["white","black","yellow","blue","red"]],
+["iPhone 13",105000,["white","black","yellow","blue","red"]],
+["iPhone 13 Pro",115000,["white","black","yellow","blue","red"]],
+["iPhone 13 Pro Max",125000,["white","black","yellow","blue","red"]],
+
+["iPhone 14",134000,["white","black"]],
+["iPhone 14 Plus",136000,["white","black"]],
+["iPhone 14 Pro",148000,["white","black"]],
+["iPhone 14 Pro Max",160000,["white","black"]],
+
+["iPhone 15",160000,["white","black"]],
+["iPhone 15 Plus",168000,["white","black"]],
+["iPhone 15 Pro",180000,["white","black"]],
+["iPhone 15 Pro Max",188000,["white","black"]]
+
+]
+
+let selectedPhone=""
+let selectedColor="white"
+let qty=1
+
+let phoneHTML=""
+
+phones.forEach((p,i)=>{
+
+let colorHTML=""
+
+p[2].forEach(c=>{
+colorHTML+=`<span style="background:${c}" onclick="selectColor('${c}',this)"></span>`
+})
+
+phoneHTML+=`
+
+<div class="phone">
+
+<div>${p[0]}</div>
+<div class="price">Rs.${p[1]}</div>
+
+<div class="colors">
+${colorHTML}
+</div>
+
+<input class="qty" id="q${i}" type="number" value="1" min="1">
+
+<button onclick="orderPhone('${p[0]}','q${i}')">Order</button>
+
+</div>
+
+`
+
+})
+
+document.getElementById("phoneList").innerHTML=phoneHTML
+
+function selectColor(c,el){
+
+selectedColor=c
+
+let parent=el.parentElement.querySelectorAll("span")
+parent.forEach(s=>s.classList.remove("selected"))
+
+el.classList.add("selected")
+
+}
+
+function orderPhone(name,id){
+
+selectedPhone=name
+qty=document.getElementById(id).value
+
+document.getElementById("orderPopup").style.display="flex"
+
+}
+
+function closePopup(){
+document.getElementById("orderPopup").style.display="none"
+}
+
+function sendOrder(){
+
+let name=document.getElementById("name").value
+let phone=document.getElementById("phone").value
+let address=document.getElementById("address").value
+let town=document.getElementById("town").value
+
+let msg=
+"Phone : "+selectedPhone+
+"%0AColor : "+selectedColor+
+"%0AQty : "+qty+
+"%0AName : "+name+
+"%0APhone : "+phone+
+"%0AAddress : "+address+
+"%0ATown : "+town+
+
+"%0A%0A💳 Payment Details"+
+"%0A🏦 Bank : Commercial Bank"+
+"%0A🔢 Account Number : 8012124820"+
+"%0A👤 Account Name : DEVI D.I"+
+"%0A📍 Branch : Jaffna"+
+"%0A%0A📱 eZ Cash : 0773624525"
+
+window.open("https://wa.me/94763287027?text="+msg)
+
+}
+
+</script>
+
+</body>
+</html>
